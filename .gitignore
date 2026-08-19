@@ -48,3 +48,36 @@ cookies.txt
 *.tar
 *.gz
 *.ziplocal.env.local.txt
+
+# Internal docs / agent config — never publish
+.agents/
+.claude/
+docs/
+undefined/
+AGENTS.md
+AUDIT_FINDINGS.md
+CLAUDE.md
+DESIGN.md
+GEMINI.md
+HANDOFF.md
+PLAYBOOK.md
+PROJECT_ANALYSIS.md
+README.docker.md
+REASONING.md
+STATE.md
+THINKING.md
+nginx.conf
+Dockerfile.frontend
+docker-compose.yml
+cmms-deployment/
+scripts/dev-harness/
+public/asset-import-template-docs.md
+
+# Secrets / local env
+*.txt
+backupenv.txt
+cookies.txt
+local.env.local.txt
+server/locl.env.local.txt
+server/mac.env.txt
+server/test_token.txt
