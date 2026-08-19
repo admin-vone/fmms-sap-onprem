@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "gradient-text",
+        "value": "*",
+        "files": [
+          "app/page.tsx"
+        ],
+        "createdAt": "2026-08-04T16:22:12.421Z",
+        "reason": "Owner confirmed: FMMS 360 wordmark is intentional brand styling, matching the sidebar wordmark"
+      }
+    ]
+  }
+}

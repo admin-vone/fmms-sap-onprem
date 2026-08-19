@@ -1,0 +1,74 @@
+# ==============================================================
+# .dockerignore — CMMS project root (Next.js frontend build context)
+# Optimized: focuses on the REAL sources of build context bloat
+# ==============================================================
+
+# ── Node & package managers ────────────────────────────────────
+node_modules
+.pnpm-store
+
+# ── Next.js output ─────────────────────────────────────────────
+.next
+out
+
+# ── Git ────────────────────────────────────────────────────────
+.git
+.gitignore
+.gitattributes
+
+# ── Env files — NEVER bake secrets into an image ───────────────
+.env
+.env.*
+!.env.example
+
+# ── Backend (separate build context in docker-compose) ─────────
+server/
+
+# ── Docker files themselves ────────────────────────────────────
+# Prevents compose/Dockerfile edits from busting build context hash
+Dockerfile*
+docker-compose*
+.dockerignore
+nginx.conf
+
+# ── Logs ───────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+
+# ── OS / Editor ────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
+*.swo
+
+# ── Test output ────────────────────────────────────────────────
+coverage/
+.nyc_output
+__tests__/
+*.test.*
+*.spec.*
+
+# ── TypeScript caches ──────────────────────────────────────────
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# ── Docs (*.md already in, add README back) ────────────────────
+*.md
+!README.md
+
+# ── Binary archives / on-prem backups ─────────────────────────
+# These are the #1 cause of silent build context bloat
+*.zip
+*.tar
+*.tar.gz
+*.gz
+*.tgz
+
+# ── AI assistant artifacts (recordings, PNGs, brain/) ──────────
+# These can be 100s of MB and live in the project root
+.gemini/
+artifacts/

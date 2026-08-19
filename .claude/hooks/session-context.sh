@@ -1,0 +1,4 @@
+#!/bin/bash
+# SessionStart hook: injects the binding procedure into context via the harness,
+# so compliance does not depend on the model choosing to read CLAUDE.md.
+/usr/bin/jq -n '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:"BINDING REPO PROCEDURE (enforced partly by hooks — a denied tool call citing policy is policy, not an error; comply, never circumvent): (1) Read THINKING.md, REASONING.md (the reasoning protocol — walk its nine moves on every task) and PLAYBOOK.md before writing code. (2) For SAP/stock/license work also read docs/sap-integration/PLAN.md + RULES.md; edits to those code paths are hook-gated until you acknowledge reading them. (3) Never git add -A / checkout . / push; commits require owner approval. (4) Secret files (.env*, backupenv.txt, cookies.txt) are blocked. (5) Done = demonstrated with pasted output, never a green build alone."}}'

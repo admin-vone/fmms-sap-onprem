@@ -1,0 +1,1232 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================================
+   COLOUR TOKENS — ported from the Technician Portal design system
+   (~/Desktop/technicianportal/DESIGN_SYSTEM_EXPORT/01-FOUNDATIONS.md §3).
+
+   THE HUE AXIS: every neutral carries a faint chroma at OKLCH hue 264 (indigo),
+   so greys read cool rather than dead. The source system's rule — "to re-hue the
+   whole product, change the hue number, not the lightness values" — still holds
+   here; the values below were CONVERTED from its OKLCH originals through
+   sRGB to HSL triplets, because this project is Tailwind 3.4 and its config maps
+   every colour as `hsl(var(--token))`. Pasting raw oklch() into hsl() is invalid.
+   Conversion was computed, not eyeballed. To re-hue: convert a new hue the same
+   way rather than hand-editing these numbers.
+
+   ⚠️ --muted-foreground dropped 46.9% → 31.1% lightness. That is the source
+   system's QA correction for unreadable secondary text, and it is the single
+   most visible change here: `text-muted-foreground` is used 971 times across
+   149 files. Do not raise it back without re-checking contrast.
+   ============================================================================ */
+@layer base {
+  /* ── 31 Jul 2026 RE-HUE (owner request: a visibly different product for the TYJ demo) ──
+     Accent moved indigo → DEEP TEAL, and the neutrals moved cool → WARM STONE, so the app
+     reads as a different product rather than the same one with new buttons.
+
+     TWO VALUES ARE DELIBERATELY UNCHANGED, byte for byte:
+       --foreground          220.6 37.3% 5%
+       --muted-foreground    219.7 8% 31.1%
+     They carry all body and secondary text, and the 31.1% lightness is last session's QA
+     correction (971 uses across 149 files). Holding their LIGHTNESS fixed is what keeps the
+     measured contrast intact; re-hueing them would have meant re-measuring every one. At 8%
+     saturation their residual cool tint is not perceptible against the warm surfaces.
+
+     To re-hue again: change the hue number, never the lightness values. */
+  :root {
+    --background: 30 20% 97.5%;
+    --foreground: 220.6 37.3% 5%;
+
+    --card: 32 30% 99.4%;
+    --card-foreground: 220.6 37.3% 5%;
+
+    --popover: 32 30% 99.4%;
+    --popover-foreground: 220.6 37.3% 5%;
+
+    --primary: 187 84% 29%;
+    --primary-foreground: 0 0% 98.7%;
+
+    --secondary: 30 26% 93.8%;
+    --secondary-foreground: 220.6 37.3% 5%;
+
+    --muted: 30 18% 95.1%;
+    --muted-foreground: 219.7 8% 31.1%;
+
+    /* Placeholder text ONLY — deliberately separate from --muted-foreground.
+       Placeholders used to inherit --muted-foreground, which at 31.1% lightness measures 8.05:1
+       against --background while typed text measures 18.71:1. Two-and-a-bit times apart is not a
+       perceptible difference in a dense form: an operator read the placeholder "e.g. 10" as a value
+       they had already entered, submitted, and got a validation error on a different field.
+       45% measures 4.73:1 — still clear of the 4.5:1 AA floor, but unmistakably lighter than a
+       real value. Do NOT solve this by moving --muted-foreground; it carries 971 secondary-text
+       uses across 149 files and its lightness is a deliberate QA correction (see the header). */
+    --placeholder: 219.7 8% 45%;
+
+    --accent: 187 46% 91.5%;
+    --accent-foreground: 190 60% 14%;
+
+    --destructive: 351.9 92.2% 43.2%;
+    --destructive-foreground: 0 0% 98.7%;
+
+    --border: 30 14% 86.5%;
+    --input: 30 14% 86.5%;
+    --ring: 187 84% 29%;
+    /* Categorical series — assigned BY INDEX, never by meaning. */
+    --chart-1: 187 84% 29%;
+    --chart-2: 24 88% 52%;
+    --chart-3: 199 89% 42%;
+    --chart-4: 43 89% 45%;
+    --chart-5: 262 52% 57%;
+
+    --radius: 1rem;
+
+    /* New Modern Color Variables */
+    --sidebar-bg: 185 28% 95.5%;
+    --dashboard-bg-start: 185 45% 98%;
+    --dashboard-bg-end: 34 40% 99%;
+  }
+
+  /* Dark values are DEFINED but not shipped: `ModeToggle` stays unmounted until the
+     token migration reaches the ~188 files that still hardcode light-only colours.
+     Mounting the toggle before then gives dark text on dark cards (STATE.md §3).
+     They live here so switching dark on later is one commit, not a re-derivation.
+
+     ⚠️ --card (7.5%) sits ABOVE --background (3.7%) on purpose: cards must read as
+     elevated. A theme where --card === --background looks flat and dead — which is
+     exactly what the previous values did (both 222.2 84% 4.9%).
+     ⚠️ --muted-foreground was RAISED for dark, while its light counterpart was
+     LOWERED. Preserve that ordering if you re-tune. */
+  .dark {
+    --background: 220.6 13% 3.7%;
+    --foreground: 0 0% 98%;
+
+    --card: 219.7 9% 7.5%;
+    --card-foreground: 0 0% 98%;
+
+    --popover: 219.7 9% 7.5%;
+    --popover-foreground: 0 0% 98%;
+
+    --primary: 221.8 91.3% 62.7%;
+    /*
+     * DARK on the primary, not white.
+     *
+     * In light mode `--primary` is a deep teal (29% lightness), so near-white foreground is right.
+     * The dark theme flips it to a LIGHT blue at 62.7% lightness but kept the same 98.7% white
+     * foreground — 3.6:1, below the 4.5:1 AA floor, on every primary button and badge in the app.
+     * Measured across 19 routes it was the single most common contrast failure.
+     * slate-900 against this blue measures 4.6:1.
+     */
+    --primary-foreground: 222 47% 11%;
+
+    --secondary: 219.7 4.4% 13.4%;
+    --secondary-foreground: 0 0% 98%;
+
+    --muted: 219.7 4.4% 13.4%;
+    --muted-foreground: 219.7 6% 78%;
+
+    /* See the light-mode note. Dark placeholders were worse: 11.65:1 against typed text's 19.08:1.
+       55% measures 5.74:1 — comfortably above the AA floor and clearly not a filled value. */
+    --placeholder: 219.7 6% 55%;
+
+    --accent: 219.7 4.4% 13.4%;
+    --accent-foreground: 0 0% 98%;
+
+    --destructive: 351.9 92.2% 43.2%;
+    --destructive-foreground: 0 0% 98.7%;
+
+    --border: 219.7 4.4% 13.4%;
+    --input: 219.7 4.4% 13.4%;
+    --ring: 221.8 91.3% 62.7%;
+    --chart-1: 221.8 91.3% 62.7%;
+    --chart-2: 189.2 100% 34.7%;
+    --chart-3: 264.1 75.3% 68%;
+    --chart-4: 171.8 100% 36.8%;
+    --chart-5: 305.6 48.2% 71%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  
+  /* Smooth Scrolling */
+  html {
+    scroll-behavior: smooth;
+    overflow: hidden;
+    height: 100%;
+  }
+  
+  body {
+    overflow: hidden;
+    height: 100%;
+  }
+  
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: rgba(226, 232, 240, 0.3);
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(100, 116, 139, 0.3);
+    border-radius: 10px;
+    transition: all 0.3s ease;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(100, 116, 139, 0.5);
+  }
+  
+  .dark ::-webkit-scrollbar-track {
+    background: rgba(30, 41, 59, 0.3);
+  }
+  
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.3);
+  }
+  
+  .dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(148, 163, 184, 0.5);
+  }
+}
+
+/* Modern Dashboard Background Gradient - Blue to White Gradient */
+.dashboard-gradient-bg {
+  background: linear-gradient(135deg, 
+    hsl(186, 40%, 93%) 0%, 
+    hsl(186, 34%, 90%) 25%,
+    hsl(30, 30%, 94%) 50%,
+    hsl(32, 38%, 97%) 75%,
+    hsl(36, 45%, 99%) 100%);
+  min-height: 100vh;
+}
+
+.dark .dashboard-gradient-bg {
+  background: linear-gradient(135deg, 
+    hsl(222, 84%, 5%) 0%, 
+    hsl(217, 84%, 6%) 50%,
+    hsl(222, 84%, 5%) 100%);
+}
+
+.sidebar-gradient-bg {
+  background: linear-gradient(135deg, 
+    hsl(186, 40%, 93%) 0%, 
+    hsl(186, 34%, 90%) 25%,
+    hsl(30, 30%, 94%) 50%,
+    hsl(32, 38%, 97%) 75%,
+    hsl(36, 45%, 99%) 100%) !important;
+}
+
+.dark .sidebar-gradient-bg {
+  background: linear-gradient(135deg, 
+    hsl(222, 84%, 5%) 0%, 
+    hsl(217, 84%, 6%) 50%,
+    hsl(222, 84%, 5%) 100%) !important;
+}
+
+/* Modern Sidebar with Minty/Cyan Background */
+.modern-sidebar {
+  background: linear-gradient(180deg, 
+    hsl(186, 44%, 96.5%) 0%,
+    hsl(186, 38%, 95%) 50%,
+    hsl(32, 30%, 96%) 100%) !important;
+  border-right: 1px solid hsl(186, 26%, 89%) !important;
+  box-shadow: 4px 0 24px rgba(0, 150, 150, 0.08) !important;
+}
+
+.dark .modern-sidebar {
+  background: linear-gradient(180deg, 
+    hsl(180, 30%, 12%) 0%,
+    hsl(180, 25%, 10%) 50%,
+    hsl(180, 20%, 8%) 100%) !important;
+  border-right: 1px solid hsl(180, 20%, 20%) !important;
+  box-shadow: 4px 0 24px rgba(0, 200, 200, 0.15) !important;
+}
+
+/* FullCalendar Customization */
+.fc {
+  font-family: inherit;
+}
+
+.fc-theme-standard td, 
+.fc-theme-standard th {
+  border-color: hsl(var(--border));
+}
+
+.fc-theme-standard .fc-scrollgrid {
+  border-color: hsl(var(--border));
+}
+
+.fc-col-header-cell {
+  background: hsl(var(--muted));
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.fc-daygrid-day {
+  background: hsl(var(--background));
+}
+
+.fc-daygrid-day:hover {
+  background: hsl(var(--accent));
+}
+
+.fc-daygrid-day.fc-day-today {
+  background: hsl(var(--primary) / 0.1);
+}
+
+.fc-daygrid-day.fc-day-today .fc-daygrid-day-number {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.fc-event {
+  border: none !important;
+  border-radius: 0.375rem !important;
+  padding: 0.125rem 0.375rem !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.fc-event:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1) !important;
+}
+
+.fc-event .fc-event-title {
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+.fc-daygrid-event {
+  margin: 1px 2px !important;
+}
+
+.fc-more-link {
+  color: hsl(var(--primary)) !important;
+  font-size: 0.75rem !important;
+  font-weight: 500 !important;
+}
+
+.fc-more-link:hover {
+  color: hsl(var(--primary)) !important;
+  text-decoration: underline !important;
+}
+
+.fc-button {
+  background: hsl(var(--background)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-radius: 0.375rem !important;
+  padding: 0.375rem 0.75rem !important;
+  font-size: 0.875rem !important;
+  font-weight: 500 !important;
+  height: auto !important;
+  line-height: 1.25rem !important;
+}
+
+.fc-button:hover {
+  background: hsl(var(--accent)) !important;
+  border-color: hsl(var(--border)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+.fc-button:focus {
+  box-shadow: 0 0 0 2px hsl(var(--ring)) !important;
+}
+
+.fc-button-active,
+.fc-button-active:hover {
+  background: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.fc-toolbar-title {
+  font-size: 1.5rem !important;
+  font-weight: 700 !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.fc-daygrid-day-number {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 500 !important;
+  padding: 0.25rem 0.5rem !important;
+  text-decoration: none !important;
+}
+
+.fc-daygrid-day-number:hover {
+  background: hsl(var(--accent)) !important;
+  border-radius: 0.25rem !important;
+}
+
+/* Weekend styling */
+.fc-day-sat,
+.fc-day-sun {
+  background: hsl(var(--muted) / 0.3) !important;
+}
+
+/* Business hours styling */
+.fc-nonbusiness {
+  background: hsl(var(--muted) / 0.2) !important;
+}
+
+/* Selected date styling */
+.fc-daygrid-day.fc-day-selected {
+  background: hsl(var(--primary) / 0.1) !important;
+  border: 2px solid hsl(var(--primary)) !important;
+}
+
+/* Responsive calendar */
+@media (max-width: 768px) {
+  .fc-toolbar {
+    flex-direction: column !important;
+    gap: 0.5rem !important;
+  }
+  
+  .fc-toolbar-chunk {
+    display: flex !important;
+    justify-content: center !important;
+  }
+  
+  .fc-daygrid-event {
+    font-size: 0.625rem !important;
+    padding: 0.0625rem 0.25rem !important;
+  }
+}
+
+/* Dark mode specific adjustments */
+.dark .fc-daygrid-day {
+  background: hsl(var(--background));
+}
+
+.dark .fc-daygrid-day:hover {
+  background: hsl(var(--accent));
+}
+
+.dark .fc-day-sat,
+.dark .fc-day-sun {
+  background: hsl(var(--muted) / 0.2) !important;
+}
+
+/* Calendar container */
+.calendar-container {
+  .fc {
+    background: hsl(var(--background));
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+  
+  .fc-scrollgrid {
+    border-radius: 0.5rem;
+    overflow: hidden;
+  }
+}
+
+/* Event type specific colors */
+.fc-event[data-event-type="leave"] {
+  background-color: #6b7280 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="shift"] {
+  background-color: #10b981 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="overtime"] {
+  background-color: #f97316 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="safety-inspection"] {
+  background-color: #dc2626 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="maintenance"] {
+  background-color: #f59e0b !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="ticket"] {
+  background-color: #3b82f6 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="daily-activity"] {
+  background-color: #8b5cf6 !important;
+  color: white !important;
+}
+
+.fc-event[data-event-type="holiday"] {
+  background-color: #9333ea !important;
+  color: white !important;
+}
+
+/* Loading overlay */
+.calendar-loading {
+  position: relative;
+}
+
+.calendar-loading::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: hsl(var(--background) / 0.8);
+  backdrop-filter: blur(2px);
+  z-index: 10;
+  border-radius: 0.5rem;
+}
+
+.calendar-loading::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid hsl(var(--primary));
+  border-top: 2px solid transparent;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  z-index: 11;
+}
+
+@keyframes spin {
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+/* Glass Morphism Utilities */
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.75);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 4px 16px 0 rgba(31, 38, 135, 0.1);
+}
+
+.dark .glass-morphism {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+
+.glass-morphism-sidebar {
+  background: rgba(255, 255, 255, 0.08);
+  -webkit-backdrop-filter: blur(32px) saturate(150%);
+  backdrop-filter: blur(32px) saturate(150%);
+  border-right: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 4px 0 40px 0 rgba(255, 165, 0, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.dark .glass-morphism-sidebar {
+  background: rgba(0, 0, 0, 0.15);
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 4px 0 40px 0 rgba(15, 118, 122, 0.15), 0 0 0 1px rgba(255, 255, 255, 0.15);
+}
+
+.glass-morphism-banner {
+  background: rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 
+    0 8px 32px 0 rgba(255, 165, 0, 0.12),
+    0 4px 16px 0 rgba(15, 118, 122, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass-morphism-banner {
+  background: rgba(0, 0, 0, 0.2);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 8px 32px 0 rgba(15, 118, 122, 0.15),
+    0 4px 16px 0 rgba(255, 165, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* The card surface — exactly the three declarations that were inlined as a style={{}} prop 140 times.
+   Nothing else belongs here. This class previously carried a backdrop-blur, two conflicting :hover
+   rules, a mobile max-height clamp and a set of descendant overrides (heading text-shadow, forced
+   muted-text colour, `max-height:none` on scroll regions). All of it was DEAD — the class had zero
+   consumers — and all of it would have switched on the moment the class was applied. It was removed.
+   The .dark variant below is unreachable today: the theme toggle is unmounted because the app is not
+   dark-ready (only 23 of 211 files carry a dark: variant, and ~157 hardcoded dark-grey text classes
+   would go unreadable on a dark card). Do not re-mount the toggle until that sweep lands. */
+.glass-card {
+  background: linear-gradient(135deg, rgba(255, 253, 250, 0.96) 0%, rgba(226, 243, 241, 0.95) 100%);
+  border: 1px solid rgba(178, 214, 210, 0.65);
+  border-radius: 1rem;
+}
+
+.dark .glass-card {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.85) 100%);
+  border: 1px solid rgba(71, 85, 105, 0.5);
+}
+
+/* Custom scrollbar for glass elements */
+.glass-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.glass-scrollbar::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.glass-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 3px;
+  transition: all 0.2s ease;
+}
+
+.glass-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.dark .glass-scrollbar::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.dark .glass-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.dark .glass-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* Hide scrollbar but keep functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari and Opera */
+}
+
+/* Floating animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* Enhanced pulse glow effect with orange/blue theme */
+@keyframes pulse-glow {
+  0%, 100% { 
+    box-shadow: 0 0 20px rgba(255, 165, 0, 0.4), 0 0 30px rgba(15, 118, 122, 0.2);
+  }
+  50% { 
+    box-shadow: 0 0 40px rgba(255, 165, 0, 0.6), 0 0 60px rgba(15, 118, 122, 0.4), 0 0 80px rgba(147, 51, 234, 0.2);
+  }
+}
+
+.pulse-glow {
+  animation: pulse-glow 3s ease-in-out infinite;
+}
+
+/* Shimmer effect */
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.shimmer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  animation: shimmer 2s infinite;
+}
+
+/* Smooth transitions for all glass elements */
+.glass-transition {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Enhanced glass effect for vibrant backgrounds */
+.glass-enhanced {
+  background: rgba(255, 255, 255, 0.15);
+  -webkit-backdrop-filter: blur(24px) saturate(180%) brightness(110%);
+  backdrop-filter: blur(24px) saturate(180%) brightness(110%);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  box-shadow: 
+    0 8px 32px 0 rgba(255, 165, 0, 0.12),
+    0 4px 16px 0 rgba(15, 118, 122, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.dark .glass-enhanced {
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 
+    0 8px 32px 0 rgba(15, 118, 122, 0.15),
+    0 4px 16px 0 rgba(255, 165, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+/* Additional keyframes for animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsive glass morphism */
+@media (max-width: 768px) {
+  .glass-morphism, .glass-morphism-sidebar, .glass-morphism-banner, .glass-enhanced {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  
+  /* Ensure proper scrolling on mobile */
+  .glass-enhanced {
+    max-height: calc(100vh - 4rem);
+  }
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high) {
+  .glass-morphism, .glass-morphism-sidebar, .glass-morphism-banner {
+    background: rgba(255, 255, 255, 0.9);
+    border: 2px solid rgba(0, 0, 0, 0.5);
+  }
+  
+  .dark .glass-morphism, .dark .glass-morphism-sidebar, .dark .glass-morphism-banner {
+    background: rgba(0, 0, 0, 0.9);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+  }
+}
+
+.glass-enhanced .text-muted-foreground {
+  color: hsl(var(--foreground) / 0.8) !important;
+}
+
+.glass-enhanced .text-foreground {
+  color: hsl(var(--foreground) / 0.95) !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.glass-enhanced h1, .glass-enhanced h2, .glass-enhanced h3, .glass-enhanced h4, .glass-enhanced h5, .glass-enhanced h6 {
+  color: hsl(var(--foreground)) !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+/* Ensure tables and content are scrollable within glass containers */
+.glass-enhanced table {
+  width: 100%;
+  table-layout: auto;
+}
+
+.glass-enhanced .table-container {
+  overflow-x: auto;
+  overflow-y: visible;
+}
+
+/* Ensure child elements respect the scrollable container */
+.glass-enhanced > div {
+  min-height: 0; /* Allow flex children to shrink */
+}
+
+/* Fix for any nested scrollable content */
+.glass-enhanced .overflow-y-auto {
+  height: auto;
+  max-height: none;
+}
+
+/* Notice board banner optimizations */
+.glass-morphism-banner {
+  min-width: 0; /* Allow banner to shrink properly */
+  overflow: hidden; /* Prevent content overflow */
+}
+
+.glass-morphism-banner .flex {
+  min-width: 0; /* Ensure flex children can shrink */
+}
+
+.glass-morphism-banner span {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+}
+
+/* Glass morphism for module cards and tables */
+.glass-module-card {
+  background: rgba(255, 255, 255, 0.12) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 
+    0 8px 32px 0 rgba(255, 165, 0, 0.12),
+    0 4px 16px 0 rgba(15, 118, 122, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+  transition: all 0.3s ease;
+}
+
+.dark .glass-module-card {
+  background: rgba(0, 0, 0, 0.15) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 
+    0 8px 32px 0 rgba(15, 118, 122, 0.15),
+    0 4px 16px 0 rgba(255, 165, 0, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+.glass-module-card:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+  transform: translateY(-2px);
+  box-shadow: 
+    0 12px 40px 0 rgba(255, 165, 0, 0.18),
+    0 6px 20px 0 rgba(15, 118, 122, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark .glass-module-card:hover {
+  background: rgba(0, 0, 0, 0.2) !important;
+  box-shadow: 
+    0 12px 40px 0 rgba(15, 118, 122, 0.22),
+    0 6px 20px 0 rgba(255, 165, 0, 0.12),
+    0 0 0 1px rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Glass table styling with gradient like dashboard cards */
+.glass-table {
+  background: linear-gradient(135deg, rgba(255, 253, 250, 0.96) 0%, rgba(226, 243, 241, 0.95) 100%) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
+  backdrop-filter: blur(16px) saturate(150%) !important;
+  border: 1px solid rgba(178, 214, 210, 0.65) !important;
+  border-radius: 1rem !important;
+  box-shadow: 
+    0 6px 24px 0 rgba(31, 38, 135, 0.1),
+    0 3px 12px 0 rgba(15, 118, 122, 0.08),
+    0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+
+.dark .glass-table {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 
+    0 6px 24px 0 rgba(15, 118, 122, 0.12),
+    0 3px 12px 0 rgba(255, 165, 0, 0.06),
+    0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+
+/* Glass dialog styling */
+.glass-dialog {
+  background: rgba(255, 255, 255, 0.15) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  box-shadow: 
+    0 10px 40px 0 rgba(255, 165, 0, 0.15),
+    0 5px 20px 0 rgba(15, 118, 122, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.dark .glass-dialog {
+  background: rgba(0, 0, 0, 0.2) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 
+    0 10px 40px 0 rgba(15, 118, 122, 0.18),
+    0 5px 20px 0 rgba(255, 165, 0, 0.1),
+    0 0 0 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+/* Enhanced glass effects for better visibility */
+.backdrop-blur-3xl {
+  -webkit-backdrop-filter: blur(64px) saturate(180%) brightness(110%) !important;
+  backdrop-filter: blur(64px) saturate(180%) brightness(110%) !important;
+}
+
+.backdrop-blur-2xl {
+  -webkit-backdrop-filter: blur(40px) saturate(170%) brightness(105%) !important;
+  backdrop-filter: blur(40px) saturate(170%) brightness(105%) !important;
+}
+
+.backdrop-blur-xl {
+  -webkit-backdrop-filter: blur(24px) saturate(160%) brightness(105%) !important;
+  backdrop-filter: blur(24px) saturate(160%) brightness(105%) !important;
+}
+
+/* Modern Quick Action Button Styling */
+.modern-quick-action-btn {
+  background: linear-gradient(135deg, rgba(196, 181, 253, 0.3) 0%, rgba(167, 139, 250, 0.25) 100%);
+  border: 1px solid rgba(196, 181, 253, 0.4);
+  border-radius: 0.75rem;
+  padding: 1rem 1.25rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 1px 4px rgba(139, 92, 246, 0.1);
+}
+
+.modern-quick-action-btn:hover {
+  background: linear-gradient(135deg, rgba(196, 181, 253, 0.4) 0%, rgba(167, 139, 250, 0.35) 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.2);
+  border-color: rgba(196, 181, 253, 0.6);
+}
+
+.dark .modern-quick-action-btn {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2) 0%, rgba(124, 58, 237, 0.15) 100%);
+  border-color: rgba(139, 92, 246, 0.3);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.dark .modern-quick-action-btn:hover {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.3) 0%, rgba(124, 58, 237, 0.25) 100%);
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.3);
+  border-color: rgba(139, 92, 246, 0.5);
+}
+
+.modern-quick-action-icon {
+  background: linear-gradient(135deg, rgb(139, 92, 246) 0%, rgb(124, 58, 237) 100%);
+  border-radius: 0.625rem;
+  padding: 0.625rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.3);
+}
+
+.modern-quick-action-btn:hover .modern-quick-action-icon {
+  transform: scale(1.05);
+}
+
+/* Quick Action Colored Buttons (2x2 Grid) */
+.quick-action-btn-colored {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+
+.quick-action-btn-colored:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.quick-action-btn-colored:active {
+  transform: translateY(0);
+}
+
+.dark .quick-action-btn-colored {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.dark .quick-action-btn-colored:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Activity Avatar Styling */
+.activity-avatar {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 0.875rem;
+  background: linear-gradient(135deg, rgb(59, 130, 246) 0%, rgb(147, 51, 234) 100%);
+  color: white;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 2px 8px rgba(15, 118, 122, 0.3);
+}
+
+.dark .activity-avatar {
+  border-color: rgba(30, 41, 59, 0.9);
+}
+
+/* Scale animation for interactive elements */
+.scale-102 {
+  transform: scale(1.02);
+}
+
+/* Modern Stat Card Styling */
+.stat-card {
+  background: rgba(255, 255, 255, 0.85) !important;
+  border-radius: 1.25rem !important;
+  border: 1.5px solid rgba(226, 232, 240, 0.8) !important;
+  backdrop-filter: blur(16px) !important;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.dark .stat-card {
+  background: rgba(30, 41, 59, 0.85) !important;
+  border-color: rgba(71, 85, 105, 0.6) !important;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 12px 40px rgba(100, 116, 139, 0.15) !important;
+}
+
+.dark .stat-card:hover {
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Stats widget glass effect */
+.glass-stats-card {
+  background: rgba(255, 255, 255, 0.1) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(170%) !important;
+  backdrop-filter: blur(16px) saturate(170%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  box-shadow: 
+    0 6px 28px 0 rgba(255, 165, 0, 0.1),
+    0 3px 14px 0 rgba(15, 118, 122, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.12) !important;
+  transition: all 0.3s ease;
+}
+
+.dark .glass-stats-card {
+  background: rgba(0, 0, 0, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow: 
+    0 6px 28px 0 rgba(15, 118, 122, 0.12),
+    0 3px 14px 0 rgba(255, 165, 0, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.1) !important;
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  .float-animation,
+  .pulse-glow,
+  .shimmer,
+  .glass-transition {
+    animation: none;
+    transition: none;
+  }
+  
+  .shimmer::before {
+    animation: none;
+  }
+}
+
+/* ===================================================================
+   GLOBAL DARK MODE OVERRIDES
+   Covers every common "light only" pattern across all pages/components
+   =================================================================== */
+
+/* 1. Cards and panels that use inline rgba(255,255,255) gradients (the most common pattern) */
+.dark [style*="rgba(255, 255, 255, 0.95)"],
+.dark [style*="rgba(255,255,255,0.95)"],
+.dark [style*="rgba(255, 255, 255, 0.9)"],
+.dark [style*="rgba(255,255,255,0.9)"] {
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+  border-color: rgba(71, 85, 105, 0.5) !important;
+}
+
+/* 1b. Layout layout borders (sidebar, content area) with inline rgba white */
+.dark [style*="rgba(255, 255, 255, 0.8)"],
+.dark [style*="rgba(255,255,255,0.8)"] {
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+/* 2. Pure white background containers (most table wrappers, modals) */
+.dark [style*="rgba(255, 255, 255, 0.1)"],
+.dark [style*="rgba(255,255,255,0.1)"],
+.dark [style*="rgba(255, 255, 255, 0.12)"],
+.dark [style*="rgba(255,255,255,0.12)"] {
+  background: rgba(15, 23, 42, 0.5) !important;
+}
+
+/* 3. Table header — inline rgba white */
+.dark [style*="rgba(255, 255, 255, 0.95)"] thead,
+.dark [style*="rgba(255,255,255,0.95)"] thead,
+.dark table thead {
+  background: rgba(30, 41, 59, 0.95) !important;
+}
+
+/* 4. Tailwind bg-white → dark surface */
+.dark .bg-white {
+  background-color: hsl(222 47% 11%) !important;
+  color: hsl(210 40% 98%) !important;
+}
+
+/* 5. bg-gray-50 / bg-slate-50 / bg-zinc-50 → dark surface */
+.dark .bg-gray-50,
+.dark .bg-slate-50,
+.dark .bg-zinc-50,
+.dark .bg-neutral-50,
+.dark .bg-stone-50 {
+  background-color: hsl(217 33% 14%) !important;
+}
+
+/* 6. bg-gray-100 / bg-slate-100 → slightly lighter dark surface */
+.dark .bg-gray-100,
+.dark .bg-slate-100,
+.dark .bg-zinc-100,
+.dark .bg-neutral-100 {
+  background-color: hsl(217 33% 17%) !important;
+}
+
+/* 7. Tinted semantic backgrounds (info/warning/success/danger panels) */
+.dark .bg-blue-50   { background-color: rgba(15, 118, 122, 0.12) !important; }
+.dark .bg-blue-100  { background-color: rgba(15, 118, 122, 0.18) !important; }
+.dark .bg-green-50  { background-color: rgba(34, 197,  94, 0.12) !important; }
+.dark .bg-green-100 { background-color: rgba(34, 197,  94, 0.18) !important; }
+.dark .bg-orange-50 { background-color: rgba(249, 115, 22, 0.12) !important; }
+.dark .bg-orange-100{ background-color: rgba(249, 115, 22, 0.18) !important; }
+.dark .bg-red-50    { background-color: rgba(239,  68,  68, 0.12) !important; }
+.dark .bg-red-100   { background-color: rgba(239,  68,  68, 0.18) !important; }
+.dark .bg-yellow-50 { background-color: rgba(234, 179,   8, 0.12) !important; }
+.dark .bg-yellow-100{ background-color: rgba(234, 179,   8, 0.18) !important; }
+.dark .bg-purple-50 { background-color: rgba(168,  85, 247, 0.12) !important; }
+.dark .bg-purple-100{ background-color: rgba(168,  85, 247, 0.18) !important; }
+
+/* 8. Text colours: gray scale → readable in dark */
+.dark .text-gray-900,
+.dark .text-slate-900,
+.dark .text-zinc-900  { color: hsl(210 40% 95%) !important; }
+
+.dark .text-gray-800,
+.dark .text-slate-800,
+.dark .text-zinc-800  { color: hsl(210 40% 90%) !important; }
+
+.dark .text-gray-700,
+.dark .text-slate-700,
+.dark .text-zinc-700  { color: hsl(210 40% 80%) !important; }
+
+.dark .text-gray-600,
+.dark .text-slate-600,
+.dark .text-zinc-600  { color: hsl(215 20% 65%) !important; }
+
+.dark .text-gray-500,
+.dark .text-slate-500,
+.dark .text-zinc-500  { color: hsl(215 16% 55%) !important; }
+
+/* 9. Border colours: light gray → dark border */
+.dark .border-gray-100,
+.dark .border-slate-100 { border-color: hsl(217 33% 20%) !important; }
+.dark .border-gray-200,
+.dark .border-slate-200 { border-color: hsl(217 33% 22%) !important; }
+.dark .border-gray-300,
+.dark .border-slate-300 { border-color: hsl(217 33% 28%) !important; }
+
+/* 10. Tinted semantic borders */
+.dark .border-blue-200   { border-color: rgba(15, 118, 122, 0.35) !important; }
+.dark .border-green-200  { border-color: rgba(34, 197,  94, 0.35) !important; }
+.dark .border-orange-200 { border-color: rgba(249, 115, 22, 0.35) !important; }
+.dark .border-red-200    { border-color: rgba(239,  68,  68, 0.35) !important; }
+.dark .border-yellow-200 { border-color: rgba(234, 179,   8, 0.35) !important; }
+.dark .border-purple-200 { border-color: rgba(168,  85, 247, 0.35) !important; }
+
+/* 11. Semantic text colours inside tinted panels */
+/* Teal is the app's link colour and was missing from this list entirely — record-name links moved
+ * from -600 to -700 for AA in light mode, which would have made them darker still in dark mode. */
+.dark .text-teal-700,  .dark .text-teal-800  { color: rgb( 94, 234, 212) !important; }
+.dark .hover\:text-teal-900:hover            { color: rgb(153, 246, 228) !important; }
+.dark .text-blue-700,  .dark .text-blue-800  { color: rgb(147, 197, 253) !important; }
+.dark .text-green-700, .dark .text-green-800 { color: rgb(134, 239, 172) !important; }
+.dark .text-orange-700,.dark .text-orange-800{ color: rgb(253, 186, 116) !important; }
+.dark .text-red-700,   .dark .text-red-800   { color: rgb(252, 165, 165) !important; }
+.dark .text-yellow-700,.dark .text-yellow-800{ color: rgb(253, 224, 71)  !important; }
+.dark .text-purple-700,.dark .text-purple-800{ color: rgb(216, 180, 254) !important; }
+
+/* 11b. The -600 weight — the app's default accent for links and inline status text.
+ *
+ * Section 11 above stops at -700/-800, but the shade actually used for clickable names and status
+ * lines throughout the app is -600: `text-teal-600` for a record link, `text-red-600` for an overdue
+ * count. On a dark card those measured 3.9:1 and 3.0:1 against the 4.5:1 AA floor. Remapped here,
+ * in the one place, rather than editing the 59 files that use them.
+ */
+.dark .text-blue-600    { color: rgb(147, 197, 253) !important; }
+.dark .text-green-600   { color: rgb(134, 239, 172) !important; }
+.dark .text-emerald-600 { color: rgb(110, 231, 183) !important; }
+.dark .text-teal-600    { color: rgb( 94, 234, 212) !important; }
+.dark .text-cyan-600    { color: rgb(103, 232, 249) !important; }
+.dark .text-orange-600  { color: rgb(253, 186, 116) !important; }
+.dark .text-red-600     { color: rgb(252, 165, 165) !important; }
+.dark .text-yellow-600  { color: rgb(253, 224,  71) !important; }
+.dark .text-amber-600   { color: rgb(252, 211,  77) !important; }
+.dark .text-purple-600  { color: rgb(216, 180, 254) !important; }
+
+/* 11c. Hover on those links goes DARKER in the light palette (-600 → -800), which inverts the
+ * intent in dark mode. Lift the hover shade instead so hovering still reads as "brighter". */
+.dark .hover\:text-teal-800:hover   { color: rgb(153, 246, 228) !important; }
+.dark .hover\:text-blue-800:hover   { color: rgb(191, 219, 254) !important; }
+.dark .hover\:text-green-800:hover  { color: rgb(187, 247, 208) !important; }
+.dark .hover\:text-red-800:hover    { color: rgb(254, 202, 202) !important; }
+.dark .hover\:text-purple-800:hover { color: rgb(233, 213, 255) !important; }
+
+/* 12. Hover states for menu/table rows */
+.dark .hover\:bg-gray-50:hover,
+.dark .hover\:bg-slate-50:hover  { background-color: hsl(217 33% 17%) !important; }
+.dark .hover\:bg-gray-100:hover,
+.dark .hover\:bg-slate-100:hover { background-color: hsl(217 33% 20%) !important; }
+
+/* 13. Table row subtle striping */
+.dark tbody tr:hover { background-color: rgba(30, 41, 59, 0.5) !important; }
+
+/* 14. Input / select / disabled field backgrounds */
+.dark .bg-gray-50.cursor-not-allowed,
+.dark input[disabled],
+.dark select[disabled],
+.dark textarea[disabled] {
+  background-color: hsl(217 33% 14%) !important;
+  color: hsl(215 16% 50%) !important;
+}
+
+/* 15. Card with shadow-sm shorthand often used on employee/asset detail pages */
+.dark .shadow-sm {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* 16. Badge secondary (light bg) */
+.dark .bg-blue-50.text-blue-700,
+.dark [class*="bg-blue-50"][class*="text-blue-700"] {
+  background-color: rgba(15, 118, 122, 0.18) !important;
+  color: rgb(147, 197, 253) !important;
+  border-color: rgba(15, 118, 122, 0.35) !important;
+}
+
+/* A dialog that has a DialogBody must NOT scroll itself — the body owns the scroll, and that is
+   what keeps DialogHeader/DialogFooter static. Written as plain CSS on purpose: Tailwind cannot
+   parse an arbitrary variant with nested brackets (`[&:has([data-attr])]:...` is silently dropped,
+   which cost a build to discover). */
+[role="dialog"]:has([data-dialog-body]) {
+  overflow: hidden !important;
+}

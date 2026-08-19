@@ -1,0 +1,60 @@
+# ==============================================================
+# Dockerfile.frontend — CMMS Next.js (Optimized for M4/ARM64 + On-Prem)
+# Node 20 LTS Alpine | 3-stage multistage | Standalone output
+#
+# NEXT_PUBLIC_SERVER_URL is baked at BUILD TIME via --build-arg.
+# For LAN demo:
+#   docker compose build --build-arg NEXT_PUBLIC_SERVER_URL=http://192.168.1.x:5001 frontend
+# ==============================================================
+
+# ── Stage 1: deps ─────────────────────────────────────────────
+# This layer is ONLY invalidated when package-lock.json changes.
+# Source code changes do NOT trigger npm ci — biggest cache win.
+FROM node:20-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --legacy-peer-deps
+
+# ── Stage 2: builder ──────────────────────────────────────────
+FROM node:20-alpine AS builder
+WORKDIR /app
+
+# Reuse installed node_modules — no second npm ci
+COPY --from=deps /app/node_modules ./node_modules
+
+# Copy ALL source in one COPY — simpler, and .dockerignore does the filtering.
+# (Granular COPY per directory is over-engineering for a single-dev project.)
+COPY . .
+
+ARG NEXT_PUBLIC_SERVER_URL=http://localhost:5001
+ENV NEXT_PUBLIC_SERVER_URL=$NEXT_PUBLIC_SERVER_URL
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV NODE_ENV=production
+
+RUN npm run build
+
+# ── Stage 3: runtime (lean, ~180 MB) ──────────────────────────
+FROM node:20-alpine AS runtime
+LABEL org.opencontainers.image.title="CMMS Frontend"
+
+RUN apk add --no-cache curl
+RUN addgroup -S app && adduser -S app -G app
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+ENV NEXT_TELEMETRY_DISABLED=1
+
+COPY --from=builder --chown=app:app /app/.next/standalone ./
+COPY --from=builder --chown=app:app /app/.next/static     ./.next/static
+COPY --from=builder --chown=app:app /app/public           ./public
+
+USER app
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=5 \
+  CMD curl --fail http://localhost:3000 || exit 1
+
+CMD ["node", "server.js"]

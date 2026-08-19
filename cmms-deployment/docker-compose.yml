@@ -1,0 +1,188 @@
+# ==============================================================
+# docker-compose.yml — CMMS Local On-Prem Demo Stack
+#
+# Key architecture notes:
+#   • SERVER_BASE_URL / SERVER_BASE_URL inside backend/frontend containers
+#     use Docker-internal service names (e.g. http://backend:5001).
+#   • NEXT_PUBLIC_SERVER_URL is BAKED at build time — must be the
+#     HOST-visible IP (localhost or LAN IP). Change via build arg.
+#   • DB name is "cmms" — do not change.
+#   • MinIO internal endpoint is http://minio:9000 (for server-side code).
+# ==============================================================
+
+networks:
+  cmms-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+  minio-data:
+  fmms-media:
+
+
+services:
+  # ── MongoDB ──────────────────────────────────────────────────
+  mongo:
+    image: mongo:6
+    container_name: cmms-mongo
+    restart: unless-stopped
+    networks:
+      - cmms-net
+    ports:
+      - "27017:27017" # Optional for production, only needed for local development access
+    volumes:
+      - mongo-data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: cmms
+    healthcheck:
+      # mongosh is bundled in mongo:6 image
+      test: [ "CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok", "--json", "relaxed" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+      start_period: 20s
+
+  # ── MinIO (Cloudinary replacement) ───────────────────────────
+  minio:
+    image: minio/minio:latest
+    container_name: cmms-minio
+    restart: unless-stopped
+    networks:
+      - cmms-net
+    ports:
+      - "9000:9000" # S3 API  — host access: http://localhost:9000
+      - "9001:9001" # Console — host access: http://localhost:9001
+    volumes:
+      - minio-data:/data
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://localhost:9000/minio/health/live" ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 15s
+
+  # ── Backend (Express API) ─────────────────────────────────────
+  backend:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.backend
+    container_name: cmms-backend
+    restart: unless-stopped
+    networks:
+      - cmms-net
+    ports:
+      - "5001:5001"
+    volumes:
+      - fmms-media:/app/media
+    env_file:
+      - .env # provides JWT_SECRET and any overrides
+    environment:
+      NODE_ENV: production
+      PORT: 5001
+      UPLOAD_DIR: /app/media
+      # Internal Docker DNS — service name "mongo"
+      MONGODB_URI: mongodb://mongo:27017/cmms
+      # Internal Docker DNS — service name "minio"
+      MINIO_ENDPOINT: http://minio:9000
+      MINIO_BUCKET: ${MINIO_BUCKET:-cmms-assets}
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin123}
+      # Allow requests from LAN IP — set in .env to your host IP
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:3000}
+    depends_on:
+      mongo:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "curl", "--fail", "http://localhost:5001/health" ]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+  # ── Frontend (Next.js) ────────────────────────────────────────
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+      args:
+        # NEXT_PUBLIC_SERVER_URL is baked at BUILD TIME.
+        # For localhost demo: http://localhost:5001
+        # For LAN demo:       http://<YOUR_HOST_IP>:5001
+        # Override: docker compose build --build-arg NEXT_PUBLIC_SERVER_URL=http://192.168.1.x:5001 frontend
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:5001}
+    container_name: cmms-frontend
+    restart: unless-stopped
+    networks:
+      - cmms-net
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      # NEXTAUTH_URL must match what the browser uses — host IP for LAN
+      NEXTAUTH_URL: ${NEXTAUTH_URL:-http://localhost:3000}
+      # SERVER_BASE_URL is used by Next.js API routes (server-to-server) — use internal DNS
+      SERVER_BASE_URL: http://backend:5001
+      # Note: NEXT_PUBLIC_SERVER_URL is already baked into the image at build time.
+      # Setting it here has no effect on the baked value but can be read server-side.
+      NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:-http://localhost:5001}
+      MONGODB_URI: mongodb://mongo:27017/cmms
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      # Root "/" returns 200 once ready. No /api/health route exists in this app.
+      test: [ "CMD", "curl", "--fail", "http://localhost:3000" ]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # ── DB Seed (one-shot, only runs on explicit `docker compose run`) ──
+  # Usage: docker compose run --rm db_seed
+  db_seed:
+    build:
+      context: ./server
+      dockerfile: Dockerfile.backend
+      # Must target "builder" stage which has ALL deps including ts-node.
+      # The "runtime" stage only has production deps; ts-node would be missing.
+      target: builder
+    # No container_name — allows multiple runs without conflict
+    networks:
+      - cmms-net
+    env_file:
+      - .env
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/cmms
+      NODE_ENV: production
+    depends_on:
+      mongo:
+        condition: service_healthy
+    profiles:
+      - seed # does NOT start with normal `docker compose up`
+    # npm run seed chains: seed:departments && seed:shift-details && seed:maintenance && seed:employees
+    command: [ "sh", "-c", "npm run seed" ]
+
+  # ── Nginx (optional reverse-proxy) ───────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: cmms-nginx
+    restart: unless-stopped
+    networks:
+      - cmms-net
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    profiles:
+      - nginx

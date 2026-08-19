@@ -1,0 +1,50 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/server
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log* 
+.pnpm-debug.log*
+
+# env files
+.env*
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# OS junk
+.DS_Store
+
+# ad-hoc test/scratch scripts (belong in a scratchpad, not the repo)
+test_*.js
+test-*.jpg
+
+# extra env-file variants carrying secrets (never commit)
+*.env.txt
+backupenv.txt
+
+# live session cookies — the file is ALSO still tracked; see STATE.md §5 (owner must untrack it)
+cookies.txt
+
+# Deploy artefacts and database dumps. ~635 MB sits in the repo root: docker image saves
+# (mongo6.tar 258M, backend.tar, frontend.tar, minio.tar, tyjdemomainbnew-*.tar) and DB dumps
+# (cmms_dump.gz, local_construction_backup.gz). They were NOT ignored, so a `git add -A` would have
+# tried to commit a quarter-gigabyte Mongo image. Do NOT delete them without asking the owner —
+# `/server` is gitignored (line 5), so a backup archive may be its only safety net.
+*.tar
+*.gz
+*.ziplocal.env.local.txt
