@@ -81,3 +81,11 @@ local.env.local.txt
 server/locl.env.local.txt
 server/mac.env.txt
 server/test_token.txt
+
+# Root junk
+README.md
+.dockerignore
+.hintrc
+.DS_Store
+*.tsbuildinfo
+AWS_Cost_Breakdown_50_Users.csv
